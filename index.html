@@ -1,0 +1,385 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080000">
+<title>PHONGIOS PREMIUM MENU</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050505;color:white;
+ font-family:Arial,sans-serif;overflow-x:hidden;
+ min-height:100vh;
+}
+#rain{
+ position:fixed;inset:0;width:100%;height:100%;
+ pointer-events:none;z-index:0;
+}
+.container{
+ position:relative;z-index:2;
+ width:92%;max-width:430px;
+ margin:45px auto;padding:23px;
+ background:rgba(17,0,3,.94);
+ border:1px solid #ff173d;
+ border-radius:20px;
+ box-shadow:0 0 20px #ff002b, inset 0 0 15px #49000e;
+ animation:borderGlow 2s infinite alternate;
+}
+@keyframes borderGlow{
+ from{box-shadow:0 0 8px #ff003c}
+ to{box-shadow:0 0 30px #ff003c,0 0 50px #65001b}
+}
+h1{
+ text-align:center;color:#ff244b;
+ letter-spacing:3px;
+ animation:blink 1s infinite;
+}
+@keyframes blink{50%{opacity:.35}}
+.subtitle{text-align:center;color:#aaa;font-size:12px}
+input{
+ width:100%;padding:15px;margin:15px 0;
+ border:1px solid #ff1744;border-radius:10px;
+ background:#10070a;color:white;
+ outline:none;font-size:15px;text-align:center;
+}
+button{
+ cursor:pointer;border:1px solid #ff1744;
+ color:white;background:#21000a;
+ padding:13px;border-radius:10px;
+ font-weight:bold;transition:.2s;
+}
+button:active{transform:scale(.96)}
+.main-btn{width:100%;background:#a00025}
+.hidden{display:none!important}
+.status{text-align:center;font-size:13px;margin:12px 0}
+.good{color:#00ff9d}
+.bad{color:#ff3154}
+.loading{
+ width:30px;height:30px;margin:15px auto;
+ border:3px solid #40000e;
+ border-top:3px solid #ff1744;
+ border-radius:50%;animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.owner{
+ text-align:center;color:#ff244b;
+ font-size:27px;font-weight:900;
+ letter-spacing:4px;
+ animation:blink .8s infinite;
+}
+.section-title{
+ color:#ff526e;border-bottom:1px solid #65001b;
+ padding-bottom:9px;margin-top:24px;
+ font-size:13px;letter-spacing:2px;
+}
+.control{
+ display:flex;align-items:center;
+ justify-content:space-between;
+ background:#16080c;border:1px solid #4d1020;
+ padding:12px;margin:11px 0;
+ border-radius:10px;
+}
+.control span{font-weight:bold;font-size:13px}
+.toggle{
+ width:68px;height:29px;border-radius:30px;
+ background:#3c252a;border:1px solid #8b263a;
+ position:relative;flex-shrink:0;
+ animation:blink 2s infinite;
+}
+.toggle:after{
+ content:"";position:absolute;
+ width:21px;height:21px;border-radius:50%;
+ background:white;left:3px;top:3px;
+ transition:.25s;
+}
+.toggle.active{
+ background:#e90039;
+ box-shadow:0 0 12px #ff1744;
+}
+.toggle.active:after{left:41px;background:#fff}
+#toast{
+ position:fixed;bottom:25px;left:50%;
+ transform:translateX(-50%);
+ background:#28000d;border:1px solid #ff1744;
+ color:white;padding:13px 22px;
+ border-radius:30px;z-index:10;
+ box-shadow:0 0 15px #ff1744;
+ display:none;white-space:nowrap;
+}
+.footer{text-align:center;color:#777;font-size:10px;margin-top:25px}
+.game{width:100%;margin-top:20px;background:#b0002b}
+</style>
+</head>
+
+<body>
+<canvas id="rain"></canvas>
+<div id="toast"></div>
+
+<!-- KEY SCREEN -->
+<div class="container" id="keyScreen">
+ <h1>PHONGIOS</h1>
+ <p class="subtitle">PREMIUM KEY AUTHENTICATION</p>
+ <div class="section-title">01 / ACCESS KEY</div>
+
+ <input id="keyInput" placeholder=“Nhập Key"
+ autocomplete="off">
+
+ <button class="main-btn" onclick="checkKey()">
+ CHECK KEY
+ </button>
+
+ <div id="loading" class="loading hidden"></div>
+ <div id="keyStatus" class="status"></div>
+
+ <div class="footer">POWERED BY PHONGIOS</div>
+</div>
+
+<!-- MAIN MENU -->
+<div class="container hidden" id="mainMenu">
+ <div class="owner">PHONGIOS</div>
+ <p class="subtitle">PREMIUM CONTROL PANEL</p>
+
+ <div class="section-title">02 / AIM SETTINGS</div>
+
+ <div id="controls"></div>
+
+ <button class="game" onclick="openGame()">
+ OPEN FREE FIRE
+ </button>
+
+ <button style="width:100%;margin-top:10px"
+ onclick="logout()">LOGOUT</button>
+
+ <div class="footer">
+ PHONGIOS PREMIUM MENU · HTML EDITION
+ </div>
+</div>
+
+<script>
+// =============================
+// KEY CONFIGURATION
+// =============================
+
+// Demo key: MN-1d-hejejeje
+// Change the key here to your own key.
+const VALID_KEYS = {
+ "MN-1d-hejejeje": {
+   days:1
+ },
+ "MN-7d-phongios88": {
+   days:7
+ },
+ "MN-30d-premium2026": {
+   days:30
+ }
+};
+
+// Client-side demo only.
+// Real authentication requires a server.
+
+// =============================
+// KEY CHECK SYSTEM
+// =============================
+
+function checkKey(){
+ const key=document.getElementById("keyInput")
+ .value.trim();
+
+ const status=document.getElementById("keyStatus");
+ const loading=document.getElementById("loading");
+
+ const match=key.match(/^MN-(\d+)d-([a-zA-Z0-9]+)$/);
+
+ if(!match){
+  status.innerHTML='<span class="bad">✖ KEY SAI ĐỊNH DẠNG</span>';
+  return;
+ }
+
+ const data=VALID_KEYS[key];
+
+ if(!data || Number(match[1])!==data.days){
+  status.innerHTML='<span class="bad">✖ KEY KHÔNG HỢP LỆ</span>';
+  return;
+ }
+
+ loading.classList.remove("hidden");
+ status.textContent="ĐANG KIỂM TRA KEY...";
+
+ setTimeout(()=>{
+  loading.classList.add("hidden");
+
+  const storageKey="phongios_"+key;
+  let activation=localStorage.getItem(storageKey);
+
+  if(!activation){
+   activation=Date.now();
+   localStorage.setItem(storageKey,activation);
+  }
+
+  const expiry=Number(activation)+data.days*86400000;
+
+  if(Date.now()>expiry){
+   status.innerHTML='<span class="bad">✖ KEY ĐÃ HẾT HẠN</span>';
+   return;
+  }
+
+  status.innerHTML='<span class="good">✔ KEY CHÍNH XÁC</span>';
+
+  setTimeout(()=>{
+   document.getElementById("keyScreen")
+   .classList.add("hidden");
+
+   document.getElementById("mainMenu")
+   .classList.remove("hidden");
+
+   notify("PHONGIOS MENU ACTIVATED");
+  },500);
+
+ },1500);
+}
+
+// =============================
+// MENU CONTROLS
+// =============================
+
+const features=[
+ "AIMLOCK",
+ "SENSITIVITY",
+ "AIMFOV",
+ "HEADLOCK",
+ "BUFF 120HZ",
+ "KHOÁ TÂM",
+ "AIMHEAD",
+ "NORECOIL",
+ "SMOOTH"
+];
+
+const controls=document.getElementById("controls");
+
+features.forEach((name,index)=>{
+ const item=document.createElement("div");
+ item.className="control";
+
+ const label=document.createElement("span");
+ label.textContent=name;
+
+ const toggle=document.createElement("button");
+ toggle.className="toggle";
+ toggle.type="button";
+ toggle.setAttribute("aria-label","Toggle "+name);
+ toggle.setAttribute("aria-pressed","false");
+
+ toggle.onclick=()=>{
+  const enabled=toggle.classList.toggle("active");
+
+  toggle.setAttribute("aria-pressed",String(enabled));
+
+  notify(name+(enabled?" : ON":" : OFF"));
+ };
+
+ item.append(label,toggle);
+ controls.appendChild(item);
+});
+
+// =============================
+// NOTIFICATION
+// =============================
+
+let toastTimer;
+
+function notify(message){
+ const toast=document.getElementById("toast");
+ toast.textContent=message;
+ toast.style.display="block";
+
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>{
+  toast.style.display="none";
+ },2200);
+}
+
+// =============================
+// GAME LAUNCH
+// =============================
+
+function openGame(){
+ notify("ĐANG MỞ FREE FIRE...");
+
+ window.location.href="freefirevn://";
+}
+
+// =============================
+// LOGOUT
+// =============================
+
+function logout(){
+ document.getElementById("mainMenu")
+ .classList.add("hidden");
+
+ document.getElementById("keyScreen")
+ .classList.remove("hidden");
+
+ document.getElementById("keyInput").value="";
+ document.getElementById("keyStatus").textContent="";
+
+ notify("ĐÃ ĐĂNG XUẤT");
+}
+
+// =============================
+// FALLING PARTICLES
+// =============================
+
+const canvas=document.getElementById("rain");
+const ctx=canvas.getContext("2d");
+
+let particles=[];
+
+function resize(){
+ canvas.width=innerWidth;
+ canvas.height=innerHeight;
+}
+
+window.addEventListener("resize",resize);
+resize();
+
+for(let i=0;i<65;i++){
+ particles.push({
+  x:Math.random()*canvas.width,
+  y:Math.random()*canvas.height,
+  size:Math.random()*3+1,
+  speed:Math.random()*2+1,
+  hue:Math.random()*30+340
+ });
+}
+
+function animate(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ particles.forEach(p=>{
+  p.y+=p.speed;
+  p.hue+=.3;
+
+  if(p.y>canvas.height){
+   p.y=0;
+   p.x=Math.random()*canvas.width;
+  }
+
+  ctx.fillStyle=`hsla(${p.hue},100%,60%,.8)`;
+  ctx.shadowBlur=12;
+  ctx.shadowColor="#ff1744";
+
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+  ctx.fill();
+ });
+
+ requestAnimationFrame(animate);
+}
+animate();
+</script>
+
+</body>
+</html>
